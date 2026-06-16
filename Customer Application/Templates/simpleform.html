@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Quick Booking{% endblock %}
+{% block content %}
+<section class="page-hero hero-small" style="background-image: url('{{ url_for('static', filename='images/salon3.jpg') }}');">
+    <div class="hero-overlay"></div>
+    <div class="hero-copy container">
+        <span class="eyebrow">Quick booking</span>
+        <h1>Reserve a visit in a few seconds.</h1>
+        <p class="hero-description">Perfect for guests who want a fast, same-day appointment without a full service reservation.</p>
+    </div>
+</section>
+
+<section class="section booking-section">
+    <div class="container">
+        <div class="quick-book card">
+            <h2>Quick Booking</h2>
+            <p class="section-copy">Complete a fast booking for the next available spot at <strong>{{ location }}</strong>.</p>
+            <form action="{{ url_for('book_simple') }}" method="POST" class="form-grid">
+                <input type="hidden" name="location" value="{{ location }}">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" placeholder="Your full name" required>
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" placeholder="1234567890" pattern="[0-9]{10}" required>
+                <small class="note">Enter a 10-digit number.</small>
+                <button type="submit" class="button button-primary">Confirm Booking</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

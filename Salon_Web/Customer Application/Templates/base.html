@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Moonlight Hair Salon{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script defer src="{{ url_for('static', filename='script.js') }}"></script>
+</head>
+<body>
+
+    <!-- TOP RIBBON -->
+    <div class="top-ribbon">
+        <a href="{{ url_for('booking') }}" class="ribbon-link">
+            <span class="ribbon-text">BOOK APPOINTMENT</span>
+        </a>
+    </div>
+
+    <!-- HEADER/NAVBAR -->
+    <header class="site-header">
+        <div class="header-content">
+            <div class="header-left">
+                <a href="{{ url_for('home') }}" class="logo-link">
+                    <div class="logo-section">
+                        <img src="{{ url_for('static', filename='images/PTHS_logo.png') }}" alt="Moonlight Hair Salon logo" class="header-logo" />
+                        <div class="salon-name">
+                            <span class="salon-title">Moonlight</span>
+                            <span class="salon-subtitle">Hair Salon</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            
+            <nav class="site-nav">
+                <ul class="nav-list">
+                    <li><a href="{{ url_for('home') }}">Home</a></li>
+                    <li><a href="{{ url_for('salon') }}">Salon</a></li>
+                    <li><a href="{{ url_for('haircut') }}">Haircuts</a></li>
+                    <li><a href="{{ url_for('team') }}">Our Team</a></li>
+                </ul>
+            </nav>
+
+            <div class="header-right">
+                <a href="{{ url_for('booking') }}" class="book-now-btn">BOOK NOW</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <!-- Left Column: Contact + Hours -->
+            <div class="footer-column footer-left">
+                <h4 class="section-title">Contact Us</h4>
+                <div class="contact-info">
+                    <p class="contact-item">
+                        <span class="contact-label">Phone:</span>
+                        <a href="tel:783-903-0934">783-903-0934</a>
+                    </p>
+                    <p class="contact-item">
+                        <span class="contact-label">Email:</span>
+                        <a href="mailto:haircut@gmail.com">haircut@gmail.com</a>
+                    </p>
+                </div>
+
+                <h4 class="section-title">Hours</h4>
+                <p class="hours-text">Mon–Fri: 10:00 AM – 7:00 PM<br>Sat–Sun: 10:00 AM – 8:00 PM</p>
+            </div>
+
+            <!-- Middle Column: Location + Map -->
+            <div class="footer-column footer-middle">
+                <h4 class="section-title">Location</h4>
+                <p class="location-address">123 Main Street<br>Columbus, Ohio 43062</p>
+                <p class="location-note">Find us on the map below and open Google Maps for directions.</p>
+                <div class="location-map">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3024.1234567890123!2d-82.98765432109876!3d39.96117007107534!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8838f37abc123456%3A0x1234567890abcdef!2s123%20Main%20St%2C%20Columbus%2C%20OH%2043062!5e0!3m2!1sen!2sus!4v1234567890123" width="100%" height="220" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                <a href="https://www.google.com/maps/dir/?api=1&destination=123+Main+Street,+Columbus,+Ohio+43062" target="_blank" rel="noreferrer" class="go-button">Go to Address</a>
+            </div>
+
+            <!-- Right Column: Social + Book -->
+            <div class="footer-column footer-right">
+                <h4 class="section-title">Follow Us</h4>
+                <div class="social-media">
+                    <div class="social-links">
+                        <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" title="Facebook">f</a>
+                        <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" title="Instagram">📷</a>
+                        <a href="https://x.com/" target="_blank" rel="noreferrer" title="X">𝕏</a>
+                        <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" title="LinkedIn">in</a>
+                    </div>
+                </div>
+                <a href="{{ url_for('booking') }}" class="footer-book-btn">BOOK NOW</a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 Moonlight Hair Salon. Designed and developed by Algothrim Consulants.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Moonlight Hair Salon — Owner Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+  <div class="header-bar">
+    <h4>Moonlight Hair Salon</h4>
+    <div id="clock"></div>
+  </div>
+
+  <div class="container-fluid mt-3" style="padding-left: 1rem; padding-right: 1rem; max-width: 100%;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+      <div>
+        <a href="?tab=dashboard" class="btn btn-outline-primary {% if selected_tab == 'dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="?tab=settings" class="btn btn-outline-secondary {% if selected_tab == 'settings' %}active{% endif %}">Internal Settings</a>
+      </div>
+      <div class="text-muted">Location: {{ location }}</div>
+    </div>
+
+    {% if selected_tab == 'dashboard' %}
+
+    <!-- Essential Metrics Row (Compact) -->
+    <div class="row g-2 mb-4 text-center">
+      <div class="col-md-3">
+        <div class="summary-card bg-info text-white">
+          <h6 style="font-size: 0.85rem; margin-bottom: 0.3rem;">Men's Haircut Wait</h6>
+          <h3 id="mensWait" style="font-size: 1.8rem;">{{ mens_haircut_wait }} min</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="summary-card bg-danger text-white">
+          <h6 style="font-size: 0.85rem; margin-bottom: 0.3rem;">Threading Wait</h6>
+          <h3 id="womensWait" style="font-size: 1.8rem;">{{ womens_threading_wait }} min</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="summary-card bg-success text-white">
+          <h6 style="font-size: 0.85rem; margin-bottom: 0.3rem;">Total Appointments</h6>
+          <h3 id="totalBooked" style="font-size: 1.8rem;">{{ total_booked }}</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="summary-card bg-warning text-dark">
+          <h6 style="font-size: 0.85rem; margin-bottom: 0.3rem;">Upcoming (Now)</h6>
+          <h3 id="upcomingCount" style="font-size: 1.8rem;">{{ upcoming_count }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-center search-form mb-4">
+      <input type="hidden" name="tab" value="dashboard">
+      <input type="text" id="appointmentSearchInput" name="search" value="{{ search }}" class="form-control" placeholder="Search name, phone, or confirmation..." style="max-width: 300px;" autocomplete="off">
+      <button class="btn btn-sm btn-primary">Search</button>
+      <button type="button" id="resetSearchButton" class="btn btn-sm btn-outline-secondary">Reset</button>
+    </form>
+
+    <div class="row g-3 mb-4">
+      <!-- Men's Haircut Appointments -->
+      <div class="col-lg-6">
+        <div class="table-responsive">
+          <div class="card shadow-lg border-0 h-100">
+            <div class="card-header bg-gradient border-0 py-4">
+              <h5 class="mb-0">
+                <i class="bi bi-scissors"></i> Men's Haircut
+              </h5>
+            </div>
+            <div class="card-body p-0">
+              <table class="table table-striped table-hover align-middle appointment-table" data-service="Men's Haircut">
+                <colgroup>
+                  <col style="width: 8%;">
+                  <col style="width: 28%;">
+                  <col style="width: 18%;">
+                  <col style="width: 14%;">
+                  <col style="width: 22%;">
+                  <col style="width: 10%;">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th class="text-center">#</th>
+                    <th>Name</th>
+                    <th class="text-center">Time</th>
+                    <th class="text-center">Status</th>
+                    <th>Confirmation</th>
+                    <th class="text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="appointment-tbody">
+                  {% set haircut_count = 0 %}
+                  {% for appt in appointments %}
+                    {% if appt.Service_Type == "Men's Haircut" %}
+                      {% set haircut_count = haircut_count + 1 %}
+                      <tr class="appointment-row {% if appt.IsPast %}past-appointment{% endif %}" data-id="{{ appt.BookingID }}" data-name="{{ appt.FullName.lower() }}" data-phone="{{ appt.PhoneNumber }}" data-confirmation="{{ appt.ConfirmationNumber }}">
+                        <td class="text-center" style="padding: 0.5rem;">
+                          <span class="badge bg-primary rounded-circle" style="width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 700;">{{ haircut_count }}</span>
+                        </td>
+                        <td><strong>{{ appt.FullName }}</strong>{% if appt.IsPast %}<span class="badge bg-light text-dark ms-2">Past</span>{% endif %}</td>
+                        <td class="text-center"><span class="badge bg-info">{{ appt.BookingTimeStr }}</span></td>
+                        <td class="text-center">
+                          {% if appt.Status == 'Booked' %}
+                            <span class="badge bg-success">{{ appt.Status }}</span>
+                          {% elif appt.Status == 'Completed' %}
+                            <span class="badge bg-primary">{{ appt.Status }}</span>
+                          {% elif appt.Status == 'checkedin' %}
+                            <span class="badge bg-warning text-dark">{{ appt.Status }}</span>
+                          {% else %}
+                            <span class="badge bg-secondary">{{ appt.Status }}</span>
+                          {% endif %}
+                        </td>
+                        <td><code class="text-monospace small">{{ appt.ConfirmationNumber }}</code></td>
+                        <td class="text-center">
+                          {% if appt.Status in ['Booked', 'waiting', 'walkin'] %}
+                            <button type="button" class="btn btn-sm btn-outline-primary serve-btn" data-id="{{ appt.BookingID }}" data-status="checkedin">Serve</button>
+                          {% elif appt.Status == 'checkedin' %}
+                            <button type="button" class="btn btn-sm btn-success serve-btn" data-id="{{ appt.BookingID }}" data-status="completed">Complete</button>
+                          {% else %}
+                            <span class="text-muted">—</span>
+                          {% endif %}
+                        </td>
+                      </tr>
+                    {% endif %}
+                  {% endfor %}
+                  {% if haircut_count == 0 %}
+                  <tr><td colspan="6" class="text-center text-muted py-4"><em>No haircut appointments</em></td></tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Threading Appointments -->
+      <div class="col-lg-6">
+        <div class="table-responsive">
+          <div class="card shadow-lg border-0 h-100">
+            <div class="card-header bg-gradient border-0 py-4">
+              <h5 class="mb-0">
+                <i class="bi bi-thread"></i> Threading
+              </h5>
+            </div>
+            <div class="card-body p-0">
+              <table class="table table-striped table-hover align-middle appointment-table" data-service="Threading">
+                <colgroup>
+                  <col style="width: 8%;">
+                  <col style="width: 28%;">
+                  <col style="width: 18%;">
+                  <col style="width: 14%;">
+                  <col style="width: 22%;">
+                  <col style="width: 10%;">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th class="text-center">#</th>
+                    <th>Name</th>
+                    <th class="text-center">Time</th>
+                    <th class="text-center">Status</th>
+                    <th>Confirmation</th>
+                    <th class="text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="appointment-tbody">
+                  {% set threading_count = 0 %}
+                  {% for appt in appointments %}
+                    {% if appt.Service_Type == "Threading" %}
+                      {% set threading_count = threading_count + 1 %}
+                      <tr class="appointment-row {% if appt.IsPast %}past-appointment{% endif %}" data-id="{{ appt.BookingID }}" data-name="{{ appt.FullName.lower() }}" data-phone="{{ appt.PhoneNumber }}" data-confirmation="{{ appt.ConfirmationNumber }}">
+                        <td class="text-center" style="padding: 0.5rem;">
+                          <span class="badge bg-primary rounded-circle" style="width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 700;">{{ threading_count }}</span>
+                        </td>
+                        <td><strong>{{ appt.FullName }}</strong>{% if appt.IsPast %}<span class="badge bg-light text-dark ms-2">Past</span>{% endif %}</td>
+                        <td class="text-center"><span class="badge bg-info">{{ appt.BookingTimeStr }}</span></td>
+                        <td class="text-center">
+                          {% if appt.Status == 'Booked' %}
+                            <span class="badge bg-success">{{ appt.Status }}</span>
+                          {% elif appt.Status == 'Completed' %}
+                            <span class="badge bg-primary">{{ appt.Status }}</span>
+                          {% elif appt.Status == 'checkedin' %}
+                            <span class="badge bg-warning text-dark">{{ appt.Status }}</span>
+                          {% else %}
+                            <span class="badge bg-secondary">{{ appt.Status }}</span>
+                          {% endif %}
+                        </td>
+                        <td><code class="text-monospace small">{{ appt.ConfirmationNumber }}</code></td>
+                        <td class="text-center">
+                          {% if appt.Status in ['Booked', 'waiting', 'walkin'] %}
+                            <button type="button" class="btn btn-circle complete-btn" data-id="{{ appt.BookingID }}" title="Mark as completed">✓</button>
+                          {% else %}
+                            <span class="text-muted">—</span>
+                          {% endif %}
+                        </td>
+                      </tr>
+                    {% endif %}
+                  {% endfor %}
+                  {% if threading_count == 0 %}
+                  <tr><td colspan="6" class="text-center text-muted py-4"><em>No threading appointments</em></td></tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <!-- Internal Settings Tab -->
+    <div class="alert alert-info mb-4">
+      <h6 class="mb-2"><i class="bi bi-lock"></i> Owner-Only Metrics & Settings</h6>
+      <p class="text-muted small mb-0">Use these metrics to monitor staffing levels, service distribution, and system settings.</p>
+    </div>
+
+    <!-- Internal Metrics Row -->
+    <div class="row g-3 mb-4 text-center">
+      <div class="col-md-3">
+        <div class="summary-card bg-secondary text-white">
+          <h6 style="font-size: 0.85rem; margin-bottom: 0.3rem;">Waiting Customers</h6>
+          <h3 id="waitingCount" style="font-size: 1.8rem;">{{ waiting_count }}</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="summary-card bg-secondary text-white">
+          <h6 style="font-size: 0.85rem; margin-bottom: 0.3rem;">Men's Barbers</h6>
+          <h3 id="menCount" style="font-size: 1.8rem;">{{ staff_config["Men's Haircut Barbers"] }}</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="summary-card bg-secondary text-white">
+          <h6 style="font-size: 0.85rem; margin-bottom: 0.3rem;">Women's Staff</h6>
+          <h3 id="womenCount" style="font-size: 1.8rem;">{{ staff_config["Women's Services Staff"] }}</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="summary-card bg-secondary text-white">
+          <h6 style="font-size: 0.85rem; margin-bottom: 0.3rem;">Avg Wait Time</h6>
+          <h3 id="avgWait" style="font-size: 1.8rem;">{{ avg_wait_minutes }} min</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Service Booking Counts -->
+    <div class="row g-3 mb-4 text-center">
+      <div class="col-md-4">
+        <div class="summary-card bg-dark text-white">
+          <h6 style="font-size: 0.85rem; margin-bottom: 0.3rem;">Men's Haircut Bookings</h6>
+          <h3 id="mensHaircutCount" style="font-size: 1.8rem;">0</h3>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="summary-card bg-dark text-white">
+          <h6 style="font-size: 0.85rem; margin-bottom: 0.3rem;">Threading Bookings</h6>
+          <h3 id="threadingCount" style="font-size: 1.8rem;">0</h3>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="summary-card bg-dark text-white">
+          <h6 style="font-size: 0.85rem; margin-bottom: 0.3rem;">Other Services</h6>
+          <h3 id="otherServicesCount" style="font-size: 1.8rem;">0</h3>
+        </div>
+      </div>
+    </div>
+      <div class="col-lg-6">
+        <div class="card shadow-lg border-0 h-100">
+          <div class="card-header bg-gradient border-0 py-4">
+            <h5 class="mb-0">
+              <i class="bi bi-person-plus"></i> Book Walk-in Customer
+            </h5>
+          </div>
+          <div class="card-body">
+            <form action="{{ url_for('book_walkin') }}" method="POST" class="needs-validation">
+              <div class="mb-3">
+                <label class="form-label" for="walkin_name">Customer Name</label>
+                <input type="text" class="form-control" id="walkin_name" name="walkin_name" placeholder="Enter customer name" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="walkin_service">Service</label>
+                <select class="form-select" id="walkin_service" name="walkin_service" required>
+                  <option value="">-- Select Service --</option>
+                  <option value="Men's Haircut">Men's Haircut</option>
+                  <option value="Threading">Threading</option>
+                  <option value="Hair Coloring">Hair Coloring</option>
+                  <option value="Hair Treatment">Hair Treatment</option>
+                  <option value="Waxing">Waxing</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="walkin_time">Time of Appointment</label>
+                <input type="time" class="form-control" id="walkin_time" name="walkin_time" required>
+              </div>
+              <button type="submit" class="btn btn-success w-100">Book Walk-in</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card shadow-lg border-0 h-100">
+          <div class="card-header bg-gradient border-0 py-4">
+            <h5 class="mb-0">
+              <i class="bi bi-sliders"></i> Staff Capacity Settings
+            </h5>
+          </div>
+          <div class="card-body">
+            <form action="{{ url_for('save_staff_settings') }}" method="POST">
+              <div class="mb-3">
+                <label class="form-label" for="men_count">Men's Haircut Barbers</label>
+                <input type="number" class="form-control" id="men_count" name="men_count" value="{{ staff_config["Men's Haircut Barbers"] }}" min="1" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="women_count">Women's Services Staff</label>
+                <input type="number" class="form-control" id="women_count" name="women_count" value="{{ staff_config["Women's Services Staff"] }}" min="1" required>
+              </div>
+              <button type="submit" class="btn btn-primary w-100">Save Settings</button>
+            </form>
+            <hr class="my-3">
+            <div class="alert alert-info alert-sm py-2">
+              <p class="text-muted small mb-2"><strong><i class="bi bi-info-circle"></i> Current Capacity:</strong></p>
+              <div class="d-flex justify-content-between align-items-center">
+                <span><strong>Men's Barbers:</strong></span>
+                <span class="badge bg-primary">{{ staff_config["Men's Haircut Barbers"] }}</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <span><strong>Women's Staff:</strong></span>
+                <span class="badge bg-primary">{{ staff_config["Women's Services Staff"] }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% endif %}
+  </div>
+
+  <footer class="text-center text-muted py-3 mt-4 small w-100" style="background-color: inherit; border-top: 1px solid #e0e0e0;">
+    &copy; Moonlight Hair Salon. Designed and developed by Algothrim Consulants.
+  </footer>
+
+  <script>
+    // Real-time appointment filtering by name
+    document.addEventListener('DOMContentLoaded', function() {
+      const searchInput = document.getElementById('appointmentSearchInput');
+      
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          const searchTerm = this.value.toLowerCase().trim();
+          
+          // Get all tables
+          const tables = document.querySelectorAll('.appointment-table');
+          
+          tables.forEach(table => {
+            const rows = table.querySelectorAll('.appointment-row');
+            let visibleCount = 0;
+            
+            rows.forEach(row => {
+              const customerName = row.getAttribute('data-name') || '';
+              const customerPhone = row.getAttribute('data-phone') || '';
+              const confirmation = row.getAttribute('data-confirmation') || '';
+              const matches = [customerName, customerPhone, confirmation].some(value => value.toLowerCase().includes(searchTerm));
+              
+              if (searchTerm === '' || matches) {
+                row.style.display = '';
+                visibleCount++;
+              } else {
+                row.style.display = 'none';
+              }
+            });
+            
+            // Update empty state message if needed
+            const tbody = table.querySelector('.appointment-tbody');
+            let emptyRow = tbody.querySelector('tr:last-child');
+            
+            if (visibleCount === 0 && !emptyRow) {
+              tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4"><em>No matches found</em></td></tr>';
+            }
+          });
+        });
+      }
+    });
+  </script>
+
+  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>

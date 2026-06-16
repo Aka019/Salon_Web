@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Home - Hair Salon{% endblock %}
+{% block content %}
+<section class="page-hero hero-large">
+    <video class="hero-video" autoplay muted loop playsinline>
+        <source src="{{ url_for('static', filename='Background_Video/Haircut_Background.mp4') }}" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    <div class="hero-overlay"></div>
+    <div class="hero-copy container">
+        <h1>WE ARE HERE TO SERVE YOU WITH YOUR STYLE</h1>
+        <a href="{{ url_for('booking', quick=1) }}" class="hero-cta">Book Now</a>
+    </div>
+</section>
+
+<section class="section section-features">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">Why choose us</span>
+            <h2>Experience salon care with style and comfort</h2>
+        </div>
+        <div class="feature-grid">
+            <article class="feature-card">
+                <div class="feature-icon">✂️</div>
+                <h3>Trusted Styling</h3>
+                <p>Enjoy personalized cuts, threading, and haircare from expert stylists.</p>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon">🌿</div>
+                <h3>Clean & Calm Space</h3>
+                <p>Relax in a modern salon with thoughtful hygiene and welcoming service.</p>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon">💎</div>
+                <h3>Premium Results</h3>
+                <p>Leave with a polished look designed to last for every occasion.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section section-gallery">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">Gallery</span>
+            <h2>Live salon moments & beautiful transformations</h2>
+        </div>
+        {% if gallery_images %}
+        <div class="gallery-carousel" aria-label="Salon gallery carousel">
+            <div class="carousel-track">
+                {% for image in gallery_images %}
+                <article class="gallery-slide">
+                    <img src="{{ url_for('static', filename=image) }}" alt="Salon image: {{ image }}">
+                    <div class="gallery-slide-caption">
+                        {{ image.split('/')[-1].rsplit('.', 1)[0].replace('_', ' ').replace('-', ' ') | title }}
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            <button class="carousel-control prev" type="button" aria-label="Previous slide">❮</button>
+            <button class="carousel-control next" type="button" aria-label="Next slide">❯</button>
+            <div class="carousel-dots">
+                {% for image in gallery_images %}
+                <button class="carousel-dot" type="button" data-slide="{{ loop.index0 }}" aria-label="Show slide {{ loop.index }}"></button>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="gallery-footer">
+            <p class="gallery-footer-copy">Experience our latest salon moments and book the look you love.</p>
+            <a href="{{ url_for('booking') }}" class="button button-primary">Book Your Appointment</a>
+        </div>
+        {% else %}
+        <p class="text-center">Our gallery is coming soon — check back for fresh salon inspiration.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,294 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment{% endblock %}
+{% block content %}
+{% set selected_service = selected_service_key %}
+
+<!-- STEP 1: SERVICE SELECTION -->
+{% if not selected_service %}
+<section class="section booking-section">
+    <div class="container">
+        <div class="booking-selection-cards">
+            <div class="booking-option-card card">
+                <h3>Men's Haircut</h3>
+                <p>Fast, professional haircuts with expert barbers.</p>
+                <a href="{{ url_for('booking') }}?service=mens" class="button button-primary">Quick Book</a>
+            </div>
+            <div class="booking-option-card card">
+                <h3>Threading</h3>
+                <p>Quick and precise threading appointments.</p>
+                <a href="{{ url_for('booking') }}?service=threading" class="button button-primary">Quick Book</a>
+            </div>
+            <div class="booking-option-card card">
+                <h3>Special Booking</h3>
+                <p>Bridal makeup, color, styling, and custom services.</p>
+                <a href="{{ url_for('booking') }}?service=special" class="button button-primary">Book Now</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- STEP 2: QUICK BOOKING (Men's Haircut or Threading) -->
+{% elif selected_service in ['mens', 'threading'] %}
+<section class="section booking-section quick-booking-section">
+    <div class="container">
+        <!-- STEP 2A: WAIT TIME DISPLAY -->
+        <div class="quick-booking-container" id="quickBookingContainer">
+            <div class="wait-time-card">
+                <div class="wait-time-header">
+                    <h2>{{ 'Men\'s Haircut' if selected_service == 'mens' else 'Threading' }}</h2>
+                    <p class="location-badge">📍 {{ location }}</p>
+                </div>
+                
+                <div class="wait-time-display">
+                    <div class="wait-circle">
+                        {% if selected_service == 'mens' %}
+                            <span id="wait-main" class="wait-number" data-service="{{ selected_service }}" data-min="{{ wait_times.mens_haircut_wait_min }}" data-max="{{ wait_times.mens_haircut_wait_max }}">{{ wait_times.mens_haircut_wait_min }}</span>
+                        {% else %}
+                            <span id="wait-main" class="wait-number" data-service="{{ selected_service }}" data-min="{{ wait_times.threading_wait_min }}" data-max="{{ wait_times.threading_wait_max }}">{{ wait_times.threading_wait_min }}</span>
+                        {% endif %}
+                        <span class="wait-unit">min</span>
+                    </div>
+
+                    <div class="wait-details">
+                        <div id="wait-status" class="status-badge">Status</div>
+                        <p id="wait-suggestion" class="wait-suggestion">Loading...</p>
+                        <div class="wait-progress-bar">
+                            <div id="wait-progress-fill" class="wait-progress-fill" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="button" class="button button-primary button-lg" onclick="scrollToBookingForm();">Proceed to Book</button>
+            </div>
+        </div>
+
+        <!-- STEP 2B: BOOKING FORM -->
+        <div id="bookingFormStep" class="booking-form-card">
+            <form id="quickBookingForm" action="{{ url_for('book') }}" method="POST" class="quick-booking-form">
+                <h3>Complete Your Booking</h3>
+                <p class="form-subtitle">We'll confirm your appointment</p>
+                
+                <input type="hidden" name="location" value="{{ location }}">
+                <input type="hidden" name="booking_type" value="quick">
+                <input type="hidden" name="date" value="{{ today_date }}">
+                <input type="hidden" name="service_type" value="{{ 'Men\'s Haircut' if selected_service == 'mens' else 'Threading' }}">
+
+                <div class="form-row-group">
+                    <div class="form-field">
+                        <label for="quick_name">Full Name</label>
+                        <input type="text" id="quick_name" name="name" placeholder="e.g., John Smith" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="quick_phone">Phone Number</label>
+                        <input type="tel" id="quick_phone" name="phone" placeholder="(555) 123-4567" pattern="[0-9]{10}" required>
+                    </div>
+                </div>
+
+                <div class="form-field full-width">
+                    <label for="quick_time">Preferred Time</label>
+                    <select id="quick_time" name="time" required>
+                        <option value="">Select a time slot</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="button button-primary button-lg">Confirm Booking</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- STEP 3: SPECIAL BOOKING -->
+{% elif selected_service == 'special' %}
+<section class="section booking-section">
+    <div class="container">
+        <form id="specialBookingForm" action="{{ url_for('book_special') }}" method="POST" class="booking-card card booking-form-full">
+            <h2>Special Booking Form</h2>
+            <p class="text-muted">Tell us about your custom service request.</p>
+            
+            <input type="hidden" id="location" name="location" value="{{ location }}">
+            <input type="hidden" name="booking_type" value="special">
+
+            <div class="form-grid">
+                <label for="special_name">Full Name</label>
+                <input type="text" id="special_name" name="name" placeholder="Your full name" required>
+
+                <label for="special_phone">Phone Number</label>
+                <input type="tel" id="special_phone" name="phone" placeholder="1234567890" pattern="[0-9]{10}" required>
+
+                <label for="special_date">Preferred Date</label>
+                <input type="date" id="special_date" name="date" required>
+
+                <label for="special_time">Preferred Time</label>
+                <select id="special_time" name="time" required>
+                    <option value="">Choose a time</option>
+                    {% for hour in range(10, 22) %}
+                        {% for minute in [0, 15, 30, 45] %}
+                            {% set value = "%02d:%02d" % (hour, minute) %}
+                            {% set display_hour = hour if hour <= 12 else hour - 12 %}
+                            {% set display_meridiem = 'AM' if hour < 12 else 'PM' %}
+                            {% set label = "%d:%02d %s" % (display_hour, minute, display_meridiem) %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    {% endfor %}
+                </select>
+
+                <label for="special_service">Service Type</label>
+                <select id="special_service" name="service_type" required onchange="updateStaffSelection()">
+                    <option value="">Choose a service</option>
+                    <option value="Women's Haircut">Women's Haircut</option>
+                    <option value="Hair Coloring">Hair Coloring</option>
+                    <option value="Hair Designing">Hair Designing</option>
+                    <option value="Bridal Makeup">Bridal Makeup</option>
+                    <option value="Hair Treatment">Hair Treatment</option>
+                </select>
+
+                <label for="staff_assignment">Preferred Staff (Optional)</label>
+                <select id="staff_assignment" name="staff_assignment">
+                    <option value="">Any Available</option>
+                    <optgroup label="Hair Designers" id="designers-group" style="display:none;">
+                        <option value="Emma Green">Emma Green - Color & Cut Specialist</option>
+                        <option value="Lily Rose">Lily Rose - Bridal & Special Events</option>
+                        <option value="Sarah Mitchell">Sarah Mitchell - Hair Styling Expert</option>
+                        <option value="Jessica Blake">Jessica Blake - Color Specialist</option>
+                    </optgroup>
+                    <optgroup label="Barbers" id="barbers-group" style="display:none;">
+                        <option value="John Smith">John Smith - Men's Haircut Specialist</option>
+                        <option value="Mike Johnson">Mike Johnson - Barber</option>
+                        <option value="David Chen">David Chen - Precision Barber</option>
+                        <option value="Alex Rodriguez">Alex Rodriguez - Classic Cuts</option>
+                        <option value="Chris Taylor">Chris Taylor - Modern Styling</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <button type="submit" class="button button-primary">Book Now</button>
+        </form>
+    </div>
+</section>
+{% endif %}
+<script>
+  const availableSlots = {{ available_slots | tojson | safe }};
+  const selectedService = '{{ selected_service or '' }}';
+
+  function generateTimeSlots(timeSelect, currentHour, currentMinute, serviceType) {
+    if (!timeSelect) return;
+
+    let earliestMinute = currentMinute + 15;
+    let earliestHour = currentHour;
+
+    if (earliestMinute >= 60) {
+      earliestHour += Math.floor(earliestMinute / 60);
+      earliestMinute %= 60;
+    }
+
+    if (earliestMinute % 15 !== 0) {
+      earliestMinute = Math.ceil(earliestMinute / 15) * 15;
+      if (earliestMinute >= 60) {
+        earliestHour += 1;
+        earliestMinute = 0;
+      }
+    }
+
+    const openHour = 10;
+    const closeHour = 23;
+    let hour = Math.max(earliestHour, openHour);
+    let minute = earliestHour === hour ? earliestMinute : 0;
+
+    while (hour < closeHour || (hour === closeHour && minute === 0)) {
+      const value = String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
+      const timeKey = value + ':00';
+      const displayHour = hour <= 12 ? hour : hour - 12;
+      const displayMeridiem = hour < 12 ? 'AM' : 'PM';
+      const label = `${displayHour}:${String(minute).padStart(2, '0')} ${displayMeridiem}`;
+      let isAvailable = true;
+
+      if (availableSlots && availableSlots[timeKey]) {
+        const slot = availableSlots[timeKey];
+        if (serviceType === "Men's Haircut") {
+          isAvailable = slot.mens_available;
+        } else if (serviceType === 'Threading') {
+          isAvailable = slot.threading_available;
+        }
+      }
+
+      if (isAvailable) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = label;
+        timeSelect.appendChild(option);
+      }
+
+      minute += 15;
+      if (minute >= 60) {
+        hour += 1;
+        minute = 0;
+      }
+    }
+  }
+
+  function updateWaitTimeDisplay() {
+    const waitEl = document.getElementById('wait-main');
+    const statusEl = document.getElementById('wait-status');
+    const suggestEl = document.getElementById('wait-suggestion');
+    const progressBar = document.getElementById('wait-progress-fill');
+
+    if (!waitEl) return;
+
+    const waitMin = parseInt(waitEl.textContent, 10);
+    if (Number.isNaN(waitMin)) return;
+
+    const maxWait = 120;
+    const progressPercent = Math.min((waitMin / maxWait) * 100, 100);
+    if (progressBar) progressBar.style.width = `${progressPercent}%`;
+
+    let statusText = '✓ Low wait';
+    let statusClass = 'low';
+    let suggestion = 'Great time to book!';
+
+    if (waitMin <= 30) {
+      statusText = '✓ Low wait';
+      statusClass = 'low';
+      suggestion = 'Great time to book!';
+    } else if (waitMin <= 60) {
+      statusText = '⏱ Moderate wait';
+      statusClass = 'moderate';
+      suggestion = 'A short wait is expected.';
+    } else {
+      statusText = '⚠ High wait';
+      statusClass = 'high';
+      suggestion = 'Busy now, but we\'ll get you in soon!';
+    }
+
+    if (statusEl) {
+      statusEl.textContent = statusText;
+      statusEl.className = `status-chip ${statusClass}`;
+    }
+    if (suggestEl) suggestEl.textContent = suggestion;
+  }
+
+  window.updateStaffSelection = function () {
+    const service = document.getElementById('special_service')?.value;
+    const designersGroup = document.getElementById('designers-group');
+    const barbersGroup = document.getElementById('barbers-group');
+    if (designersGroup) designersGroup.style.display = 'none';
+    if (barbersGroup) barbersGroup.style.display = 'none';
+
+    if (['Women\'s Haircut', 'Hair Coloring', 'Hair Designing', 'Bridal Makeup', 'Hair Treatment'].includes(service)) {
+      if (designersGroup) designersGroup.style.display = 'block';
+    } else if (['Men\'s Haircut'].includes(service)) {
+      if (barbersGroup) barbersGroup.style.display = 'block';
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const timeSelect = document.getElementById('quick_time');
+    if (selectedService === 'mens') {
+      generateTimeSlots(timeSelect, {{ current_hour }}, {{ current_minute }}, "Men's Haircut");
+    } else if (selectedService === 'threading') {
+      generateTimeSlots(timeSelect, {{ current_hour }}, {{ current_minute }}, 'Threading');
+    }
+    updateWaitTimeDisplay();
+  });
+</script>
+{% endblock %}

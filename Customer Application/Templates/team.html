@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Our Team{% endblock %}
+
+{% block content %}
+<section class="page-hero hero-small">
+    <video class="hero-video" autoplay muted loop playsinline>
+        <source src="{{ url_for('static', filename='Background_Video/Haircut_Background.mp4') }}" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    <div class="hero-overlay"></div>
+    <div class="hero-copy container">
+        <span class="eyebrow">Expert stylists</span>
+        <h1>Meet the team behind every beautiful result.</h1>
+        <p class="hero-description">Our creative and friendly salon experts are ready to help you look your best.</p>
+    </div>
+</section>
+
+<section class="section team-section">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">Meet our specialists</span>
+            <h2>Trusted stylists with experience in every service</h2>
+        </div>
+        
+        <!-- Owner Section -->
+        <div class="team-grid team-owner-row">
+            <article class="team-card">
+                <img src="{{ url_for('static', filename='images/owner.jpg') }}" alt="Sophia Lane" class="team-photo">
+                <div class="team-card-body">
+                    <h3>Sophia Lane</h3>
+                    <p class="team-role">Owner &amp; Creative Director</p>
+                    <p>Bring your vision to life with expert styling, professional care, and polished finishes.</p>
+                </div>
+            </article>
+        </div>
+
+        <!-- Staff Section -->
+        <div class="team-grid team-staff-row">
+            <article class="team-card">
+                <img src="{{ url_for('static', filename='images/team_m1.jpg') }}" alt="John Smith" class="team-photo">
+                <div class="team-card-body">
+                    <h3>John Smith</h3>
+                    <p class="team-role">Men's Haircut Specialist</p>
+                    <p>Precision fades and classic cuts that leave every client looking sharp.</p>
+                </div>
+            </article>
+            <article class="team-card">
+                <img src="{{ url_for('static', filename='images/team_m2.jpg') }}" alt="Mike Johnson" class="team-photo">
+                <div class="team-card-body">
+                    <h3>Mike Johnson</h3>
+                    <p class="team-role">Barber</p>
+                    <p>Modern styling, close trims, and clean finishes for all hair types.</p>
+                </div>
+            </article>
+            <article class="team-card">
+                <img src="{{ url_for('static', filename='images/team_w1.jpg') }}" alt="Emma Green" class="team-photo">
+                <div class="team-card-body">
+                    <h3>Emma Green</h3>
+                    <p class="team-role">Color &amp; Cut Specialist</p>
+                    <p>Bringing color, shape, and movement together in beautiful hairstyles.</p>
+                </div>
+            </article>
+            <article class="team-card">
+                <img src="{{ url_for('static', filename='images/team_w2.jpg') }}" alt="Lily Rose" class="team-photo">
+                <div class="team-card-body">
+                    <h3>Lily Rose</h3>
+                    <p class="team-role">Bridal &amp; Special Events</p>
+                    <p>Elegant styling and personalized looks for every celebration.</p>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

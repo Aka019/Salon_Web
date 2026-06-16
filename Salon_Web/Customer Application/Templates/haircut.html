@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Haircuts{% endblock %}
+
+{% block content %}
+<section class="page-hero hero-small" style="background-image: url('{{ url_for('static', filename='images/haircut1.jpg') }}');">
+    <div class="hero-overlay"></div>
+    <div class="hero-copy container">
+        <span class="eyebrow">Haircut studio</span>
+        <h1>Precision cuts with a modern edge.</h1>
+        <p class="hero-description">Choose from classic and trending styles tailored to your face shape and lifestyle.</p>
+    </div>
+</section>
+
+<section class="section section-services">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">Popular styles</span>
+            <h2>Signature haircuts our clients love</h2>
+        </div>
+        <div class="service-grid">
+            <article class="service-card">
+                <img src="{{ url_for('static', filename='images/bob.jpg') }}" alt="Classic Bob">
+                <h3>Classic Bob</h3>
+                <p>Clean lines and polished finish for a timeless look.</p>
+            </article>
+            <article class="service-card">
+                <img src="{{ url_for('static', filename='images/layers.jpg') }}" alt="Layered Cut">
+                <h3>Layered Cut</h3>
+                <p>Soft movement and natural volume for everyday style.</p>
+            </article>
+            <article class="service-card">
+                <img src="{{ url_for('static', filename='images/pixie.jpg') }}" alt="Pixie Cut">
+                <h3>Pixie Cut</h3>
+                <p>Bold, low-maintenance, and effortlessly modern.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section section-testimonials">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">Client reviews</span>
+            <h2>Style feedback from our guests</h2>
+        </div>
+        <div class="testimonial-grid">
+            <article class="testimonial-card">
+                <p>"I absolutely love my new pixie cut — so refreshing!"</p>
+                <h4>- Rina S.</h4>
+            </article>
+            <article class="testimonial-card">
+                <p>"My bob haircut turned out amazing. Thank you!"</p>
+                <h4>- Meera J.</h4>
+            </article>
+            <article class="testimonial-card">
+                <p>"Stylists here really understand what suits you best!"</p>
+                <h4>- Tanya D.</h4>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}

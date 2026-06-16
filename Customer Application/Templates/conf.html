@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Booking Confirmed{% endblock %}
+{% block content %}
+<section class="section confirmation-section">
+    <div class="container confirmation-card card">
+        <div class="confirmation-badge">Confirmed</div>
+        <h1>Booking Confirmed!</h1>
+        <p class="section-copy">Thank you, <strong>{{ booking.FullName }}</strong>. Your appointment is secured.</p>
+        <div class="details-grid">
+            <div><strong>Confirmation #</strong><span>{{ booking.ConfirmationNumber }}</span></div>
+            <div><strong>Date</strong><span>{{ booking.BookingDate }}</span></div>
+            <div><strong>Time</strong><span>{{ booking.BookingTime }}</span></div>
+            <div><strong>Phone</strong><span>{{ booking.PhoneNumber }}</span></div>
+            <div><strong>Location</strong><span>{{ booking.Location }}</span></div>
+            <div><strong>Status</strong><span>{{ booking.Status }}</span></div>
+        </div>
+        {% if booking.Location == "Downtown" %}
+            <p class="section-copy"><strong>Address:</strong> 123 Main St, Downtown City</p>
+        {% elif booking.Location == "Central Park" %}
+            <p class="section-copy"><strong>Address:</strong> 456 Park Ave, Central Park City</p>
+        {% endif %}
+        <a href="{{ url_for('home') }}" class="button button-secondary">Back to Home</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Salon Services{% endblock %}
+{% block content %}
+<section class="page-hero hero-small" style="background-image: url('{{ url_for('static', filename='images/service1.jpg') }}');">
+    <div class="hero-overlay"></div>
+    <div class="hero-copy container">
+        <span class="eyebrow">Salon services</span>
+        <h1>Beautiful results start with expert care.</h1>
+        <p class="hero-description">Discover a full range of salon treatments made for style, comfort, and confidence.</p>
+    </div>
+</section>
+
+<section class="section section-services">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">What we offer</span>
+            <h2>Salon services for every beauty need</h2>
+        </div>
+        <div class="service-grid">
+            <article class="service-card">
+                <img src="{{ url_for('static', filename='images/haircut.jpg') }}" alt="Haircut">
+                <h3>Haircut & Styling</h3>
+                <p>Precision cuts and finish styling for a polished, modern look.</p>
+            </article>
+            <article class="service-card">
+                <img src="{{ url_for('static', filename='images/facial.jpg') }}" alt="Facial">
+                <h3>Facials & Skin Care</h3>
+                <p>Glow-enhancing treatments to refresh skin and restore radiance.</p>
+            </article>
+            <article class="service-card">
+                <img src="{{ url_for('static', filename='images/nail.jpg') }}" alt="Nail Care">
+                <h3>Manicure & Pedicure</h3>
+                <p>Relaxing nail care with quality products and expert attention.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section section-testimonials">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">Happy clients</span>
+            <h2>Real reviews from real guests</h2>
+        </div>
+        <div class="testimonial-grid">
+            <article class="testimonial-card">
+                <p>"Best salon experience ever! Staff is amazing and so friendly."</p>
+                <h4>- Ayesha K.</h4>
+            </article>
+            <article class="testimonial-card">
+                <p>"My facial was heavenly — glowing skin in one session!"</p>
+                <h4>- Priya M.</h4>
+            </article>
+            <article class="testimonial-card">
+                <p>"Absolutely loved my haircut. Coming back for sure!"</p>
+                <h4>- Lara G.</h4>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}
